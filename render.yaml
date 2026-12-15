@@ -1,0 +1,17 @@
+# One-click deploy on Render (render.com) from this repository.
+# A persistent disk keeps the database between deploys (requires a paid instance).
+services:
+  - type: web
+    name: copper-calc
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: calc-data
+      mountPath: /data
+      sizeGB: 1

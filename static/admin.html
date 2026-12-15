@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Расчёты — администрирование</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="wrap layout">
+    <div class="card">
+      <h2>Сохранённые расчёты</h2>
+      <div class="save" id="login">
+        <label class="field wide"><span class="lbl">ADMIN_TOKEN</span><span class="inp"><input type="password" id="token" autocomplete="off"></span></label>
+        <button type="button" class="btn primary" id="loadBtn">Показать</button>
+      </div>
+      <p id="stats" class="muted"></p>
+      <div class="actions" id="tools" hidden>
+        <span class="muted">Последние 500 записей</span>
+        <button type="button" class="btn" id="csvBtn">Скачать всё (CSV)</button>
+      </div>
+      <div class="scroll"><table class="tbl" id="rows"></table></div>
+    </div>
+  </main>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

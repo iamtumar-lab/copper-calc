@@ -1,0 +1,10 @@
+# private calculation data — never commit
+data/
+*.db
+*.db-*
+.env
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
