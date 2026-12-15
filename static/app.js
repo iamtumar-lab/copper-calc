@@ -161,7 +161,7 @@
       '<h3>' + esc(t('g_tcrc')) + '</h3><div class="grid g3">' +
       field(p + 'tc', 'f_tc', '$/DMT') +
       '<div class="field"><span class="lbl">' + esc(t('f_rc')) + '</span><span class="inp"><input type="number" step="any" data-path="terms.rc" value="' +
-      esc(tm.rcLinked ? tm.tc : tm.rc) + '"' + (tm.rcLinked ? ' disabled' : '') + '><em>¢/lb</em></span>' +
+      esc(tm.rcLinked ? tm.tc / 10 : tm.rc) + '"' + (tm.rcLinked ? ' disabled' : '') + '><em>¢/lb</em></span>' +
       '<label class="check"><input type="checkbox" data-path="terms.rcLinked"' + (tm.rcLinked ? ' checked' : '') + '> ' + esc(t('f_rcLinked')) + '</label></div>' +
       selectField(p + 'rcBasis', 'f_rcBasis', [['deducted', t('rc_deducted')], ['payable', t('rc_payable')]]) +
       field(p + 'auRc', 'f_auRc', '$/oz') + field(p + 'agRc', 'f_agRc', '$/oz') + '</div>' +
@@ -524,8 +524,8 @@
       }
       if (path === 'terms.rcLinked' || (path === 'terms.tc' && state.inputs.terms.rcLinked)) {
         var rc = $('[data-path="terms.rc"]');
-        if (path === 'terms.rcLinked' && !v) state.inputs.terms.rc = state.inputs.terms.tc;
-        if (rc) { rc.disabled = state.inputs.terms.rcLinked; rc.value = state.inputs.terms.rcLinked ? state.inputs.terms.tc : state.inputs.terms.rc; }
+        if (path === 'terms.rcLinked' && !v) state.inputs.terms.rc = state.inputs.terms.tc / 10;
+        if (rc) { rc.disabled = state.inputs.terms.rcLinked; rc.value = state.inputs.terms.rcLinked ? state.inputs.terms.tc / 10 : state.inputs.terms.rc; }
       }
     } else if (el.hasAttribute('data-list')) {
       var listName = el.getAttribute('data-list'), i = +el.getAttribute('data-idx'), key = el.getAttribute('data-key');

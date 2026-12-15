@@ -7,7 +7,7 @@
  *  - TC is a deduction: a positive TC lowers the value, a negative TC is a premium
  *    paid to the seller (as in the current spot market).
  *  - RC on copper is in US cents per lb of payable copper. When linked to TC,
- *    RC ($/lb) = TC / 100, i.e. RC in cents per lb equals the TC figure.
+ *    RC ($/lb) = TC / 1000, i.e. RC in cents per lb = TC / 10.
  *  - Precious-metal payables: if content >= minimum, payable = (content - deduction) x pay%.
  */
 (function (root, factory) {
@@ -101,7 +101,7 @@
 
     // --- Treatment & refining
     var tc = num(t.tc);
-    var rcCents = t.rcLinked ? tc : num(t.rc);   // linked: RC $/lb = TC / 100
+    var rcCents = t.rcLinked ? tc / 10 : num(t.rc);   // linked: RC $/lb = TC / 1000
     var rcCu = rcCents / 100 * cuPayT * LB_PER_TONNE;
     var rcBaseAuOz = t.rcBasis === 'payable' ? auPayOz : auP.baseG / GRAMS_PER_TROY_OZ;
     var rcBaseAgOz = t.rcBasis === 'payable' ? agPayOz : agP.baseG / GRAMS_PER_TROY_OZ;
