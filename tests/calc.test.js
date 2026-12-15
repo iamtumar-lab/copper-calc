@@ -37,11 +37,16 @@ test('precious metals: minimum content, deduction and payable share', () => {
   close(r.perDmt.agValue, 63);
 });
 
-test('TC/RC: linked RC equals TC/10 cents per lb of payable copper', () => {
+test('TC/RC: linked RC equals TC/100 dollars per lb of payable copper', () => {
   const r = calc({ cu: 22, au: 0, ag: 0 }, { lme: 10000, tc: 20, rcLinked: true, cuPay: 100, cuMinDeduct: 1 });
-  close(r.perDmt.rcCents, 2);
-  close(r.perDmt.rcCu, 0.02 * 0.21 * 2204.62);
-  close(r.perDmt.net, 2100 - 20 - 0.02 * 0.21 * 2204.62);
+  close(r.perDmt.rcCents, 20);                       // $0.20/lb
+  close(r.perDmt.rcCu, 0.20 * 0.21 * 2204.62);       // 92.594 $/DMT
+  close(r.perDmt.net, 2100 - 20 - 0.20 * 0.21 * 2204.62);
+});
+
+test('TC/RC: unlinked RC uses the entered cents per lb', () => {
+  const r = calc({ cu: 22, au: 0, ag: 0 }, { lme: 10000, tc: 21.25, rcLinked: false, rc: 2.125, cuPay: 100, cuMinDeduct: 1 });
+  close(r.perDmt.rcCu, 0.02125 * 0.21 * 2204.62);
 });
 
 test('negative TC is a premium to the seller', () => {

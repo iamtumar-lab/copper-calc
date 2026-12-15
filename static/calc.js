@@ -6,7 +6,8 @@
  *  - All money values are USD per dry metric tonne (DMT) unless stated otherwise.
  *  - TC is a deduction: a positive TC lowers the value, a negative TC is a premium
  *    paid to the seller (as in the current spot market).
- *  - RC on copper is in US cents per lb of payable copper.
+ *  - RC on copper is in US cents per lb of payable copper. When linked to TC,
+ *    RC ($/lb) = TC / 100, i.e. RC in cents per lb equals the TC figure.
  *  - Precious-metal payables: if content >= minimum, payable = (content - deduction) x pay%.
  */
 (function (root, factory) {
@@ -100,7 +101,7 @@
 
     // --- Treatment & refining
     var tc = num(t.tc);
-    var rcCents = t.rcLinked ? tc / 10 : num(t.rc);
+    var rcCents = t.rcLinked ? tc : num(t.rc);   // linked: RC $/lb = TC / 100
     var rcCu = rcCents / 100 * cuPayT * LB_PER_TONNE;
     var rcBaseAuOz = t.rcBasis === 'payable' ? auPayOz : auP.baseG / GRAMS_PER_TROY_OZ;
     var rcBaseAgOz = t.rcBasis === 'payable' ? agPayOz : agP.baseG / GRAMS_PER_TROY_OZ;
@@ -182,17 +183,17 @@
   /** Generic, public term templates. Nothing confidential belongs here. */
   var PRESETS = {
     spot: {
-      tc: -100, rcLinked: true, cuPay: 96.5, cuMinDeduct: 1,
+      tc: -100, rcLinked: false, rc: -10, cuPay: 96.5, cuMinDeduct: 1,
       auPay: 90, auDeduct: 0, auMin: 1, agPay: 90, agDeduct: 0, agMin: 30,
       auRc: 5, agRc: 0.5
     },
     bench2026: {
-      tc: 0, rcLinked: true, cuPay: 96.5, cuMinDeduct: 1,
+      tc: 0, rcLinked: false, rc: 0, cuPay: 96.5, cuMinDeduct: 1,
       auPay: 90, auDeduct: 0, auMin: 1, agPay: 90, agDeduct: 0, agMin: 30,
       auRc: 5, agRc: 0.5
     },
     bench2025: {
-      tc: 21.25, rcLinked: true, cuPay: 96.5, cuMinDeduct: 1,
+      tc: 21.25, rcLinked: false, rc: 2.125, cuPay: 96.5, cuMinDeduct: 1,
       auPay: 90, auDeduct: 0, auMin: 1, agPay: 90, agDeduct: 0, agMin: 30,
       auRc: 5, agRc: 0.5
     },

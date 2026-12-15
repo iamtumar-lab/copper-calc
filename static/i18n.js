@@ -28,7 +28,7 @@
       f_cuPay: 'Cu — оплачиваемая доля', f_cuMinDeduct: 'Cu — минимальный вычет',
       f_auPay: 'Au — оплачиваемая доля', f_auDeduct: 'Au — вычет', f_auMin: 'Au — мин. содержание для оплаты',
       f_agPay: 'Ag — оплачиваемая доля', f_agDeduct: 'Ag — вычет', f_agMin: 'Ag — мин. содержание для оплаты',
-      f_tc: 'TC (минус — премия продавцу)', f_rc: 'RC по меди', f_rcLinked: 'RC = TC / 10 (стандартная привязка)',
+      f_tc: 'TC (минус — премия продавцу)', f_rc: 'RC по меди', f_rcLinked: 'RC = TC / 100 $ за фунт',
       f_auRc: 'RC по золоту', f_agRc: 'RC по серебру', f_rcBasis: 'База для RC по Au/Ag',
       rc_deducted: 'Содержание − вычет', rc_payable: 'Оплачиваемые унции',
       f_qp: 'Котировальный период (QP)', f_payment: 'Условия оплаты (для справки)',
@@ -72,7 +72,7 @@
       c_note: 'Сценарии хранятся только в вашем браузере.',
       c_new: 'Новый расчёт',
       notice: 'Введённые данные сохраняются на сервере владельца сайта и не видны другим пользователям.',
-      method: 'Методика: Cu = min(Cu × доля; Cu − мин. вычет) × LME; Au/Ag = (содержание − вычет) × доля ÷ 31,1035 × LBMA, если содержание ≥ минимума; RC Cu = ¢/фунт × оплачиваемая медь × 2204,62. Расходы в $/WMT пересчитываются на сухую тонну через влажность.'
+      method: 'Методика: Cu = min(Cu × доля; Cu − мин. вычет) × LME; Au/Ag = (содержание − вычет) × доля ÷ 31,1035 × LBMA, если содержание ≥ минимума; RC Cu = ¢/фунт × оплачиваемая медь × 2204,62; при привязке RC = TC / 100 $/фунт. Расходы в $/WMT пересчитываются на сухую тонну через влажность.'
     },
     en: {
       title: 'Copper Concentrate Value Calculator',
@@ -99,7 +99,7 @@
       f_cuPay: 'Cu — payable share', f_cuMinDeduct: 'Cu — minimum deduction',
       f_auPay: 'Au — payable share', f_auDeduct: 'Au — deduction', f_auMin: 'Au — minimum payable content',
       f_agPay: 'Ag — payable share', f_agDeduct: 'Ag — deduction', f_agMin: 'Ag — minimum payable content',
-      f_tc: 'TC (negative = premium to seller)', f_rc: 'Cu RC', f_rcLinked: 'RC = TC / 10 (standard link)',
+      f_tc: 'TC (negative = premium to seller)', f_rc: 'Cu RC', f_rcLinked: 'RC = TC / 100 $ per lb',
       f_auRc: 'Au RC', f_agRc: 'Ag RC', f_rcBasis: 'Au/Ag RC basis',
       rc_deducted: 'Content less deduction', rc_payable: 'Payable ounces',
       f_qp: 'Quotational period (QP)', f_payment: 'Payment terms (reference)',
@@ -140,7 +140,7 @@
       c_note: 'Scenarios are stored only in your browser.',
       c_new: 'New calculation',
       notice: 'Entered data is stored on the site owner’s server and is not visible to other users.',
-      method: 'Method: Cu = min(Cu × share; Cu − min. deduction) × LME; Au/Ag = (content − deduction) × share ÷ 31.1035 × LBMA when content ≥ minimum; Cu RC = ¢/lb × payable Cu × 2204.62. Costs in $/WMT are converted to dry tonnes using moisture.'
+      method: 'Method: Cu = min(Cu × share; Cu − min. deduction) × LME; Au/Ag = (content − deduction) × share ÷ 31.1035 × LBMA when content ≥ minimum; Cu RC = ¢/lb × payable Cu × 2204.62; when linked, RC = TC / 100 $/lb. Costs in $/WMT are converted to dry tonnes using moisture.'
     }
   };
   root.I18N = I18N;
