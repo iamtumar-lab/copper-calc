@@ -274,7 +274,7 @@
       '<div class="save"><label class="field wide"><span class="lbl">' + esc(t('scenario_name')) + '</span><span class="inp"><input type="text" id="scName" maxlength="120" value="' +
       esc(defName) + '"></span></label><button type="button" class="btn primary" id="saveSc">' + esc(t('save_scenario')) + '</button></div>' +
       '<div class="actions"><button type="button" class="btn" data-go="3">← ' + esc(t('edit')) + '</button>' +
-      '<button type="button" class="btn ghost" id="printBtn">' + esc(t('print')) + '</button></div></div>';
+      (IS_ARTIFACT ? '' : '<button type="button" class="btn ghost" id="printBtn">' + esc(t('print')) + '</button>') + '</div></div>';
   }
   function kpi(label, value, main) { return '<div class="kpi' + (main ? ' main' : '') + '"><span>' + esc(label) + '</span><b>' + value + '</b></div>'; }
   function kv(k, v) { return '<tr><td>' + esc(k) + '</td><td class="n">' + v + '</td></tr>'; }
@@ -340,7 +340,7 @@
       '<div class="scroll"><table class="tbl cmp"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
       '<p class="muted">' + esc(t('c_note')) + '</p>' +
       '<div class="actions"><button type="button" class="btn ghost danger" id="clearSc">' + esc(t('c_clear')) + '</button>' +
-      '<span class="gap"><button type="button" class="btn ghost" id="exportSc">' + esc(t('c_export')) + '</button>' +
+      '<span class="gap"><button type="button" class="btn ghost" id="exportSc">' + esc(t(IS_ARTIFACT ? 'c_copy' : 'c_export')) + '</button>' +
       '<button type="button" class="btn primary" data-go="1">' + esc(t('c_new')) + '</button></span></div></div>';
   }
 
@@ -393,15 +393,39 @@
   }
 
   // ---------------------------------------------------------------- server
+  // Hosted as a Claude artifact (window.claude) → private db; otherwise → own server API.
+  var IS_ARTIFACT = !!(window.claude && typeof window.claude.use === 'function');
+  var dbReady = null;
+  function artifactDb() {
+    if (!dbReady) {
+      dbReady = Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function (x) {
+        var db = x[0], user = x[1];
+        if (!db || !user) return null;
+        return Promise.resolve(user.id()).then(function (uid) { return uid ? { db: db, uid: uid } : null; });
+      }).catch(function () { return null; });
+    }
+    return dbReady;
+  }
+
   function postCalc(event, name) {
     var inputs = state.inputs, results = C.calculate(inputs);
     var hash = JSON.stringify(inputs);
     if (event === 'calculate' && hash === lastSavedHash) return;
     if (event === 'calculate') lastSavedHash = hash;
+    var record = { event: event, sessionId: state.sessionId, scenarioName: name || null, lang: state.lang, inputs: inputs, results: results };
+    if (IS_ARTIFACT) {
+      artifactDb().then(function (h) {
+        if (!h) return;
+        record.createdAt = new Date().toISOString();
+        record = JSON.parse(JSON.stringify(record));
+        return h.db.doc('calcs/' + h.uid + '/runs/' + randomId().replace(/[^a-zA-Z0-9]/g, '')).set(record);
+      }).catch(function () {});
+      return;
+    }
     try {
       fetch('/api/calculations', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-        body: JSON.stringify({ event: event, sessionId: state.sessionId, scenarioName: name || null, lang: state.lang, inputs: inputs, results: results })
+        body: JSON.stringify(record)
       }).catch(function () {});
     } catch (e) { /* offline or blocked: calculator still works */ }
   }
@@ -426,9 +450,10 @@
       ['Logistics $/DMT', function (s, r) { return r.perDmt.logistics; }], ['Net $/DMT', function (s, r) { return r.perDmt.net; }],
       ['Net $/WMT', function (s, r) { return r.perWmt; }], ['Volume DMT', function (s, r) { return r.totals.volumeDmt; }],
       ['Total USD', function (s, r) { return r.totals.usd; }], ['Total KZT incl VAT', function (s, r) { return r.totals.kztWithVat; }]];
-    var q = function (v) { v = typeof v === 'number' ? (Math.round(v * 10000) / 10000).toString() : String(v == null ? '' : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var lines = [cols.map(function (c) { return q(c[0]); }).join(';')];
-    sc.forEach(function (s, i) { lines.push(cols.map(function (c) { return q(c[1](s, res[i])); }).join(';')); });
+    var sep = IS_ARTIFACT ? '\t' : ';';
+    var q = function (v) { v = typeof v === 'number' ? (Math.round(v * 10000) / 10000).toString() : String(v == null ? '' : v); return /[",;\t\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var lines = [cols.map(function (c) { return q(c[0]); }).join(sep)];
+    sc.forEach(function (s, i) { lines.push(cols.map(function (c) { return q(c[1](s, res[i])); }).join(sep)); });
     var blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'copper-concentrate-scenarios.csv';
@@ -464,7 +489,8 @@
     if (b.id === 'printBtn') { window.print(); return; }
     if (b.id === 'exportSc') { exportCsv(); return; }
     if (b.id === 'clearSc') {
-      if (window.confirm(t('c_clear_confirm'))) { state.scenarios = []; state.baseId = null; persist(); render(); }
+      if (b.getAttribute('data-armed') === '1') { state.scenarios = []; state.baseId = null; persist(); render(); }
+      else { b.setAttribute('data-armed', '1'); b.textContent = t('c_clear_confirm'); }
       return;
     }
     if (b.hasAttribute('data-load')) {
@@ -520,7 +546,8 @@
     }
   });
 
-  fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
+  if (IS_ARTIFACT) $('#notice').hidden = false;
+  else fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
     if (c && c.storageNotice) $('#notice').hidden = false;
   }).catch(function () {});
 
