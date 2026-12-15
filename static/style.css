@@ -1,7 +1,7 @@
 :root {
-  --cu: #0891b2; --cu-d: #0e7490; --cu-l: #e3f8fc;
-  --cu-grad: #0891b2;
-  --cu-glow: 0 6px 22px -6px rgba(6,182,212,.6);
+  --cu: #b87333; --cu-d: #8f5524; --cu-l: #f7ece2;
+  --cu-grad: #b87333;
+  --cu-glow: 0 6px 22px -6px rgba(184,115,51,.5);
   --au: #c9a227; --ag: #9aa3ad;
   --ink: #1d2329; --ink2: #4b5560; --mut: #7a8490;
   --line: #e3e6ea; --bg: #f5f6f8; --card: #fff;
@@ -52,7 +52,7 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: v
 .lbl { font-size: 13px; color: var(--ink2); }
 .field small { color: var(--mut); font-size: 12px; }
 .inp { display: flex; align-items: stretch; border: 1px solid #cfd4da; border-radius: 8px; background: #fff; overflow: hidden; }
-.inp:focus-within { border-color: var(--cu); box-shadow: 0 0 0 3px rgba(6,182,212,.22); }
+.inp:focus-within { border-color: var(--cu); box-shadow: 0 0 0 3px rgba(184,115,51,.22); }
 .inp input, .inp select, table select, table input[type=text] { border: 0; outline: 0; font: inherit; padding: 9px 10px; width: 100%; min-width: 0; background: transparent; color: var(--ink); }
 .inp input[type=number] { font-variant-numeric: tabular-nums; }
 .inp input:disabled { background: var(--bg); color: var(--mut); }
